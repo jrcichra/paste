@@ -41,7 +41,8 @@ Browsers are detected by `Accept: text/html`, not user agent. A paste that isn't
 
 ```bash
 npm install
-npx wrangler dev
+npx wrangler dev   # run locally
+npm test           # unit tests (node:test via tsx, in-memory fake KV, no Cloudflare needed)
 ```
 
 ## Deployment

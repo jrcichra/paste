@@ -232,14 +232,17 @@ youth    zebra    zero     zone     zoo
 `.trim().split(/\s+/);
 
 // Every word must be unique and plain a-z: the id is joined with "-" and matched by the URL pattern.
-if (new Set(WORDS).size !== WORDS.length || !WORDS.every((w) => /^[a-z]+$/.test(w))) {
-  throw new Error("wordlist must be unique lowercase a-z words");
+export function checkWords(list: string[]) {
+  if (list.length < 2 || new Set(list).size !== list.length || !list.every((w) => /^[a-z]+$/.test(w))) {
+    throw new Error("wordlist must be unique lowercase a-z words");
+  }
 }
+checkWords(WORDS);
 
 export const ID_WORDS = 4; // entropy = ID_WORDS * log2(WORDS.length): 44 bits with 2048 words
 
 // uniform in [0, n) by rejection sampling, so any list size is unbiased
-function pick(n: number): number {
+export function pick(n: number): number {
   const limit = 2 ** 32 - (2 ** 32 % n);
   const b = new Uint32Array(1);
   do crypto.getRandomValues(b);
