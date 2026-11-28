@@ -1,5 +1,5 @@
 import type { Env } from "./index";
-import { json } from "./util";
+import { extOf, json } from "./util";
 
 
 const DEFAULT_TTL = 60 * 60 * 24 * 30; // 30 days
@@ -21,7 +21,11 @@ export async function post(request: Request, env: Env): Promise<Response> {
   }
 
   const id = crypto.randomUUID();
-  await env.PASTE.put(id, body, { expirationTtl: ttl });
+  const ext = extOf(url.searchParams.get("name"));
+  await env.PASTE.put(id, body, {
+    expirationTtl: ttl,
+    metadata: ext ? { ext } : undefined,
+  });
   return new Response(`${url.origin}/${id}\n`, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });

@@ -1,2 +1,10 @@
 #!/bin/sh
-curl -X POST --data-binary @- https://paste.jrcichra.dev
+# usage: ppaste [file]   (stdin if no file; the extension sets the highlight language)
+url=https://paste.jrcichra.dev
+if [ -n "$1" ]; then
+  ext=$(printf %s "${1##*.}" | tr -cd 'A-Za-z0-9')
+  [ "$1" != "${1##*.}" ] && [ -n "$ext" ] && q="?name=x.$ext"
+  curl -X POST --data-binary @"$1" "$url/$q"
+else
+  curl -X POST --data-binary @- "$url"
+fi
