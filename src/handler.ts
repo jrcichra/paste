@@ -3,7 +3,7 @@ import { del } from "./del";
 import { get } from "./get";
 import { post } from "./post";
 import { json } from "./util";
-import { landing } from "./view";
+import { ICON, landing } from "./view";
 
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -15,7 +15,9 @@ async function route(request: Request, env: Env): Promise<Response> {
     case "GET":
     case "HEAD":
       if (url.pathname === "/") return landing(url.origin);
-      if (url.pathname === "/favicon.ico") return new Response(null, { status: 204 });
+      if (url.pathname === "/favicon.ico") return new Response(ICON, {
+          headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" },
+        });
       return get(request, env);
     default:
       return json({ error: "Invalid request method" }, 405);

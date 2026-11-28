@@ -5,6 +5,10 @@ const HLJS = `${CDN}/npm/@highlightjs/cdn-assets@11.11.1`;
 const MD = ["md", "markdown"];
 const PLAIN = ["txt", "text", ""];
 
+export const ICON =
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0969da"/>` +
+  `<path d="M9 10h14M9 16h14M9 22h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+
 const CSS = `
 :root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--mut:#656d76;--bd:#d0d7de;--bar:#f6f8fa}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8d96a0;--bd:#30363d;--bar:#161b22}}
@@ -32,7 +36,7 @@ function shell(title: string, body: string, nonce: string, head = "", script = "
     `script-src 'nonce-${nonce}' ${CDN}; base-uri 'none'; form-action 'none'; connect-src 'self'`;
   return new Response(
     `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">` +
-      `<title>${esc(title)}</title><style>${CSS}</style>${head}${body}` +
+      `<title>${esc(title)}</title><link rel=icon href="data:image/svg+xml,${encodeURIComponent(ICON)}"><style>${CSS}</style>${head}${body}` +
       (script ? `<script nonce="${nonce}">${script}</script>` : ""),
     {
       status,
