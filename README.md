@@ -27,7 +27,7 @@ cat main.py | curl --data-binary @- 'https://paste.jrcichra.dev/?ttl=3600'
 | `GET /<id>` | Rendered page in a browser, raw text for curl |
 | `GET /<id>.py` | Syntax highlighting (any [highlight.js](https://highlightjs.org) language: `.go`, `.sh`, `.yaml`, ...) |
 | `GET /<id>.md` | Rendered markdown (switch to source with the language dropdown) |
-| `GET /raw/<id>` or `/<id>?raw` | Always raw |
+| `GET /<id>/raw` or `/<id>?raw` | Always raw |
 | `DELETE /<id>` | Delete a paste |
 
 **Language** is picked in this order: URL extension, then the `?name=` hint saved at POST, then sniffing (shebang, JSON, HTML/XML, markdown), then highlight.js auto-detect. Auto-detect only applies on confident matches, so short snippets can stay plain; use the dropdown in the header to override.

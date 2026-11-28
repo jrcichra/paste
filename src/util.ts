@@ -7,12 +7,12 @@ export const json = (body: unknown, status = 200) =>
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// /<uuid>[.ext] or /raw/<uuid>[.ext]
+// /<uuid>[.ext][/raw]
 export function parsePath(pathname: string) {
   const m = pathname.match(
-    /^\/(raw\/)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\.(\w{1,10}))?\/?$/i
+    /^\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\.(\w{1,10}))?(\/raw)?\/?$/i
   );
-  return m && { raw: !!m[1], id: m[2].toLowerCase(), ext: (m[3] || "").toLowerCase() };
+  return m && { raw: !!m[3], id: m[1].toLowerCase(), ext: (m[2] || "").toLowerCase() };
 }
 
 export const wantsHtml = (request: Request) =>

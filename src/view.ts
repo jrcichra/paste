@@ -64,7 +64,7 @@ export function pasteView(text: string, id: string, ext: string, bytes: number) 
   const body =
     `<header><span>${id.slice(0, 8)}${ext ? "." + ext : ""} · ${bytes.toLocaleString("en-US")} bytes · ${lines} lines</span>` +
     `<select id=l title=Language></select>` +
-    `<button id=c>Copy</button><a href="/raw/${id}">Raw</a></header>` +
+    `<button id=c>Copy</button><a href="/${id}/raw">Raw</a></header>` +
     `<article id=md hidden></article>` +
     `<div class=code id=s><pre class=g aria-hidden=true>${gutter}</pre>` +
     `<pre><code id=k>${esc(text)}</code></pre></div>`;
@@ -110,7 +110,7 @@ ppaste main.py                   # file extension sets the language
 curl --data-binary @- '${o}/?ttl=3600&amp;name=x.py'</pre>
 <ul><li><code>/&lt;id&gt;</code> – rendered in a browser, raw for curl; language is auto-detected, with a dropdown to override</li>
 <li><code>/&lt;id&gt;.py</code> – force a language; <code>.md</code> renders markdown</li>
-<li><code>/raw/&lt;id&gt;</code> or <code>?raw</code> – always raw</li>
+<li><code>/&lt;id&gt;/raw</code> or <code>?raw</code> – always raw</li>
 <li><code>curl -X DELETE ${o}/&lt;id&gt;</code> – delete</li></ul></div>`;
   const script = `
 const t=document.getElementById('t'),err=document.getElementById('err');let fname='';
