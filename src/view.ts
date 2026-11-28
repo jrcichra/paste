@@ -111,7 +111,11 @@ curl --data-binary @- '${o}/?ttl=3600&amp;name=x.py'</pre>
 <ul><li><code>/&lt;id&gt;</code> – rendered in a browser, raw for curl; language is auto-detected, with a dropdown to override</li>
 <li><code>/&lt;id&gt;.py</code> – force a language; <code>.md</code> renders markdown</li>
 <li><code>/&lt;id&gt;/raw</code> or <code>?raw</code> – always raw</li>
-<li><code>curl -X DELETE ${o}/&lt;id&gt;</code> – delete</li></ul></div>`;
+<li><code>curl -X DELETE ${o}/&lt;id&gt;</code> – delete</li></ul>
+<h2>Limits</h2>
+<ul><li>25 MiB per paste; expiry is 30 days unless you set <code>?ttl=</code> (minimum 60 seconds)</li>
+<li>About 1,000 new pastes a day in total (Cloudflare KV free-tier write limit); after that, saving returns a 503 until 00:00 UTC</li>
+<li>Ids are four random words, like <code>quiet-otter-lamp-river</code>; anyone with the link can read or delete</li></ul></div>`;
   const script = `
 const t=document.getElementById('t'),err=document.getElementById('err');let fname='';
 async function save(){

@@ -7,10 +7,10 @@ export const json = (body: unknown, status = 200) =>
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// /<uuid>[.ext][/raw]
+// /<id>[.ext][/raw]; id = 4 words (new) or a UUID (old pastes)
 export function parsePath(pathname: string) {
   const m = pathname.match(
-    /^\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\.(\w{1,10}))?(\/raw)?\/?$/i
+    /^\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z]{3,8}(?:-[a-z]{3,8}){3})(?:\.(\w{1,10}))?(\/raw)?\/?$/i
   );
   return m && { raw: !!m[3], id: m[1].toLowerCase(), ext: (m[2] || "").toLowerCase() };
 }

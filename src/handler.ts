@@ -30,7 +30,10 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     res = await route(request, env);
   } catch (e) {
     console.error(e);
-    res = json({ error: "Internal error" }, 500);
+    // KV free tier: 1,000 writes/day, 100,000 reads/day
+    res = /limit|429/i.test(String(e))
+      ? json({ error: "daily storage limit reached, try again after 00:00 UTC" }, 503)
+      : json({ error: "Internal error" }, 500);
   }
   res = new Response(res.body, res);
   res.headers.set("X-Content-Type-Options", "nosniff");

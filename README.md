@@ -7,6 +7,7 @@ Serverless, dead-simple pastebin for text and binary blobs. Runs on Cloudflare W
 - **Syntax highlighting** and **markdown rendering** via the URL extension, a hint, or auto-detection
 - **Binary safe:** non-text pastes download instead of rendering
 - Pastes expire after 30 days by default
+- Memorable ids: four random words (`quiet-otter-lamp-river`, 44 bits). Old UUID links still work
 
 ## Usage
 
@@ -14,7 +15,7 @@ Paste with the `ppaste` script (or plain curl):
 
 ```bash
 echo "hello world" | ppaste
-# https://paste.jrcichra.dev/<id>
+# https://paste.jrcichra.dev/<four-words>
 
 ppaste main.py   # the file extension becomes the language hint
 
@@ -31,6 +32,8 @@ cat main.py | curl --data-binary @- 'https://paste.jrcichra.dev/?ttl=3600'
 | `DELETE /<id>` | Delete a paste |
 
 **Language** is picked in this order: URL extension, then the `?name=` hint saved at POST, then sniffing (shebang, JSON, HTML/XML, markdown), then highlight.js auto-detect. Auto-detect only applies on confident matches, so short snippets can stay plain; use the dropdown in the header to override.
+
+**Limits:** 25 MiB per paste. Cloudflare's KV free tier allows about 1,000 writes a day, so that's roughly the most new pastes per day; after that saving returns a 503 until 00:00 UTC. Ids are checked for collisions on write (up to 3 tries).
 
 Browsers are detected by `Accept: text/html`, not user agent. A paste that isn't valid UTF-8 is always served as a download.
 

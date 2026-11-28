@@ -1,5 +1,6 @@
 import type { Env } from "./index";
 import { extOf, json } from "./util";
+import { newId } from "./words";
 
 
 const DEFAULT_TTL = 60 * 60 * 24 * 30; // 30 days
@@ -20,7 +21,13 @@ export async function post(request: Request, env: Env): Promise<Response> {
     return json({ error: "paste too large (max 25MiB)" }, 413);
   }
 
-  const id = crypto.randomUUID();
+  // KV has no conditional put: check-then-write, best effort (KV reads can lag ~60s).
+  let id = "";
+  for (let i = 0; i < 3 && !id; i++) {
+    const c = newId();
+    if (!(await env.PASTE.get(c, "stream"))) id = c;
+  }
+  if (!id) return json({ error: "could not allocate an id, try again" }, 503);
   const ext = extOf(url.searchParams.get("name"));
   await env.PASTE.put(id, body, {
     expirationTtl: ttl,
