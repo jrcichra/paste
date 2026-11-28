@@ -1,22 +1,33 @@
 # paste
 
-serverless, dead-simple, paste text/binary blob pastebin
+Serverless, dead-simple pastebin for text and binary blobs. Runs on Cloudflare Workers + KV.
+
+- **curl-friendly:** raw text back for scripts, a rendered page in a browser
+- **Syntax highlighting** and **markdown rendering** via the URL extension
+- **Binary safe:** non-text pastes download instead of rendering
+- Pastes expire after 30 days by default
 
 ## Usage
 
-Use the `ppaste` script to paste to your worker. Paste TTLs default to 30 days.
+Paste with the `ppaste` script (or plain curl):
 
 ```bash
 echo "hello world" | ppaste
-# Returns URL like https://worker-pastebin.jrcichra.workers.dev/<id>
+# https://paste.jrcichra.dev/<id>
+
+cat main.py | curl --data-binary @- 'https://paste.jrcichra.dev/?ttl=3600'
 ```
 
-## Viewing
+| Request | Result |
+|---|---|
+| `POST /` | Create a paste, returns its URL. `?ttl=<seconds>` sets expiry (min 60, default 30 days). Max body 25 MiB |
+| `GET /<id>` | Rendered page in a browser, raw text for curl |
+| `GET /<id>.py` | Syntax highlighting (any [highlight.js](https://highlightjs.org) language: `.go`, `.sh`, `.yaml`, ...) |
+| `GET /<id>.md` | Rendered markdown, with a Source toggle |
+| `GET /raw/<id>` or `/<id>?raw` | Always raw |
+| `DELETE /<id>` | Delete a paste |
 
-- `/<id>` – rendered page in a browser (`Accept: text/html`), raw text for curl
-- `/<id>.py` – syntax highlighting via highlight.js (any extension it knows); `.md` renders markdown with a source toggle
-- `/raw/<id>` or `?raw` – always raw; non-UTF-8 binary is always a download
-- `curl -X DELETE <url>` deletes a paste; `?ttl=<seconds>` (min 60) on POST sets expiry
+Browsers are detected by `Accept: text/html`, not user agent. A paste that isn't valid UTF-8 is always served as a download.
 
 ## Development
 
@@ -27,19 +38,14 @@ npx wrangler dev
 
 ## Deployment
 
-Connected via Cloudflare GitHub App - deploys automatically on push to `main`.
+Deploys automatically on push to `main` via the Cloudflare GitHub App
+(Workers & Pages → your worker → Settings → Git).
 
-To set up auto-deploy:
-1. Go to Cloudflare Dashboard → Workers & Pages
-2. Select your worker → Settings → Git
-3. Connect your GitHub repository
-
-## Self-host (manual)
+### Self-host
 
 ```bash
 npx wrangler login
-npx wrangler kv:namespace create "pastebin"
-npx wrangler kv:namespace create "pastebin" --preview
-# Update kv_namespaces in wrangler.toml with your IDs
+npx wrangler kv namespace create PASTE
+# put the returned id in kv_namespaces in wrangler.jsonc
 npx wrangler deploy
 ```
