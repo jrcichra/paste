@@ -1,5 +1,5 @@
-// BIP39 English wordlist (2048 words, public domain): exactly 11 bits per word.
-// 9 words per row, alphabetical, so the whole list fits on a screen or two. Keep it exactly 2048 entries.
+// BIP39 English wordlist (2048 words, public domain). Any size works: ids are sampled without bias.
+// 9 words per row, alphabetical, so the whole list fits on a screen or two.
 const WORDS = `
 abandon  ability  able     about    above    absent   absorb   abstract absurd
 abuse    access   accident account  accuse   achieve  acid     acoustic acquire
@@ -230,10 +230,23 @@ wood     wool     word     work     world    worry    worth    wrap     wreck
 wrestle  wrist    write    wrong    yard     year     yellow   you      young
 youth    zebra    zero     zone     zoo
 `.trim().split(/\s+/);
-if (WORDS.length !== 2048) throw new Error(`wordlist must be 2048 words, got ${WORDS.length}`); // ids assume 11 bits/word
 
-// 4 words = 44 bits. Callers must check for an existing key (see post.ts).
-export function newId(): string {
-  const r = crypto.getRandomValues(new Uint16Array(4));
-  return Array.from(r, (n) => WORDS[n & 2047]).join("-"); // 65536 % 2048 == 0: no bias
+// Every word must be unique and plain a-z: the id is joined with "-" and matched by the URL pattern.
+if (new Set(WORDS).size !== WORDS.length || !WORDS.every((w) => /^[a-z]+$/.test(w))) {
+  throw new Error("wordlist must be unique lowercase a-z words");
 }
+
+export const ID_WORDS = 4; // entropy = ID_WORDS * log2(WORDS.length): 44 bits with 2048 words
+
+// uniform in [0, n) by rejection sampling, so any list size is unbiased
+function pick(n: number): number {
+  const limit = 2 ** 32 - (2 ** 32 % n);
+  const b = new Uint32Array(1);
+  do crypto.getRandomValues(b);
+  while (b[0] >= limit);
+  return b[0] % n;
+}
+
+// Callers must check for an existing key (see post.ts).
+export const newId = () =>
+  Array.from({ length: ID_WORDS }, () => WORDS[pick(WORDS.length)]).join("-");

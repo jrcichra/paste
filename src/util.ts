@@ -1,3 +1,5 @@
+import { ID_WORDS } from "./words";
+
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -7,11 +9,13 @@ export const json = (body: unknown, status = 200) =>
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// /<id>[.ext][/raw]; id = 4 words (new) or a UUID (old pastes)
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const WORD_ID = `[a-z]+(?:-[a-z]+){${ID_WORDS - 1}}`;
+const PATH = new RegExp(`^/(${UUID}|${WORD_ID})(?:\\.(\\w{1,10}))?(/raw)?/?$`, "i");
+
+// /<id>[.ext][/raw]; id = ID_WORDS words (new) or a UUID (old pastes)
 export function parsePath(pathname: string) {
-  const m = pathname.match(
-    /^\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z]{3,8}(?:-[a-z]{3,8}){3})(?:\.(\w{1,10}))?(\/raw)?\/?$/i
-  );
+  const m = pathname.match(PATH);
   return m && { raw: !!m[3], id: m[1].toLowerCase(), ext: (m[2] || "").toLowerCase() };
 }
 
