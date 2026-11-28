@@ -4,7 +4,7 @@ Serverless, dead-simple pastebin for text and binary blobs. Runs on Cloudflare W
 
 - **Web editor** on the landing page: paste, pick expiry, save
 - **curl-friendly:** raw text back for scripts, a rendered page in a browser
-- **Syntax highlighting** and **markdown rendering** via the URL extension
+- **Syntax highlighting** and **markdown rendering** via the URL extension, a hint, or auto-detection
 - **Binary safe:** non-text pastes download instead of rendering
 - Pastes expire after 30 days by default
 
@@ -26,7 +26,7 @@ cat main.py | curl --data-binary @- 'https://paste.jrcichra.dev/?ttl=3600'
 | `POST /` | Create a paste, returns its URL. `?ttl=<seconds>` sets expiry (min 60, default 30 days), `?name=main.py` saves a language hint. Max body 25 MiB |
 | `GET /<id>` | Rendered page in a browser, raw text for curl |
 | `GET /<id>.py` | Syntax highlighting (any [highlight.js](https://highlightjs.org) language: `.go`, `.sh`, `.yaml`, ...) |
-| `GET /<id>.md` | Rendered markdown, with a Source toggle |
+| `GET /<id>.md` | Rendered markdown (switch to source with the language dropdown) |
 | `GET /raw/<id>` or `/<id>?raw` | Always raw |
 | `DELETE /<id>` | Delete a paste |
 
