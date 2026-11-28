@@ -1,39 +1,36 @@
+import type { Env } from "./index";
 import { del } from "./del";
 import { get } from "./get";
 import { post } from "./post";
-import type { Env } from "./index";
+import { json } from "./util";
+import { landing } from "./view";
 
-export async function handleRequest(
-  request: Request,
-  env: Env
-): Promise<Response> {
-  let response: Response;
-
+async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-
-  // serve a blank page at path / and favicon.ico
-  if (
-    request.method === "GET" &&
-    (url.pathname === "/" || url.pathname === "/favicon.ico")
-  ) {
-    response = new Response("", {
-      status: 200,
-      headers: { "Content-Type": "text/html" },
-    });
-  } else if (request.method === "POST") {
-    response = await post(request, env);
-  } else if (request.method === "GET") {
-    response = await get(request, env);
-  } else if (request.method === "DELETE") {
-    response = await del(request, env);
-  } else {
-    response = new Response(
-      JSON.stringify({ error: "Invalid request method" }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+  switch (request.method) {
+    case "POST":
+      return post(request, env);
+    case "DELETE":
+      return del(request, env);
+    case "GET":
+    case "HEAD":
+      if (url.pathname === "/") return landing(url.origin);
+      if (url.pathname === "/favicon.ico") return new Response(null, { status: 204 });
+      return get(request, env);
+    default:
+      return json({ error: "Invalid request method" }, 405);
   }
-  return response;
+}
+
+export async function handleRequest(request: Request, env: Env): Promise<Response> {
+  let res: Response;
+  try {
+    res = await route(request, env);
+  } catch (e) {
+    console.error(e);
+    res = json({ error: "Internal error" }, 500);
+  }
+  res = new Response(res.body, res);
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  return res;
 }
