@@ -99,11 +99,12 @@ export function landing(origin: string) {
   const nonce = btoa(crypto.randomUUID());
   const o = esc(origin);
   const body = `<div id=md style="padding-top:24px;max-width:960px"><h1>paste</h1>
-<textarea id=t placeholder="Paste text here (or drop a file)…" autofocus spellcheck=false></textarea>
+<textarea id=t placeholder="Paste text, or an image with Ctrl/Cmd+V (or drop a file)…" autofocus spellcheck=false></textarea>
 <div class=row>
 <select id=l title=Language><option value="">auto-detect</option>${LANGS.map((l) => `<option>${l}</option>`).join("")}</select>
 <select id=x title=Expires><option value=3600>1 hour</option><option value=86400>1 day</option><option value=604800>1 week</option><option value=2592000 selected>30 days</option></select>
-<button id=b>Save</button><span style="color:var(--mut)">Ctrl/Cmd+Enter</span><span id=err></span></div>
+<button id=b>Save</button><span style="color:var(--mut)">Ctrl/Cmd+Enter</span><span id=s style="color:var(--mut)"></span><span id=err></span></div>
+<div id=img hidden style="margin:12px 0"></div>
 <h2>From the command line</h2>
 <pre>echo "hello" | ppaste           # or: curl --data-binary @- ${o}
 ppaste main.py                   # file extension sets the language
@@ -117,7 +118,7 @@ curl --data-binary @- '${o}/?ttl=3600&amp;name=x.py'</pre>
 <li>About 1,000 new pastes a day in total (Cloudflare KV free-tier write limit); after that, saving returns a 503 until 00:00 UTC</li>
 <li>Ids are four random words, like <code>quiet-otter-lamp-river</code>; anyone with the link can read or delete</li></ul></div>`;
   const script = `
-const t=document.getElementById('t'),err=document.getElementById('err');let fname='';
+const t=document.getElementById('t'),err=document.getElementById('err'),st=document.getElementById('s'),box=document.getElementById('img');let fname='';
 async function save(){
   if(!t.value)return;err.textContent='';
   const lang=document.getElementById('l').value,name=lang?'x.'+lang:fname;
@@ -128,7 +129,33 @@ async function save(){
 document.getElementById('b').onclick=save;
 t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}};
 t.ondragover=e=>e.preventDefault();
-t.ondrop=async e=>{const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();t.value=await f.text();fname=f.name};`;
+t.ondrop=async e=>{const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(await saveImage(f))return;t.value=await f.text();fname=f.name};
+// images (clipboard or drop): sniff magic bytes so the paste gets a sane extension
+const SIG=[[[0x89,0x50,0x4e,0x47],'png'],[[0xff,0xd8,0xff],'jpg'],[[0x47,0x49,0x46],'gif'],[[0x42,0x4d],'bmp']];
+async function imgExt(f){
+  const b=new Uint8Array(await f.slice(0,12).arrayBuffer());
+  for(const [sig,e] of SIG)if(sig.every((v,i)=>b[i]===v))return e;
+  const s=(o,n)=>String.fromCharCode(...b.subarray(o,o+n));
+  if(s(0,4)==='RIFF'&&s(8,4)==='WEBP')return'webp';
+  return f.type.startsWith('image/')?(f.type.split('/')[1]||'png'):null;
+}
+async function saveImage(f){
+  const ext=await imgExt(f);if(!ext)return false;
+  err.textContent='';st.textContent='Uploading…';
+  try{
+    const r=await fetch('/?ttl='+document.getElementById('x').value+'&name=img.'+ext,{method:'POST',body:f});
+    st.textContent='';
+    if(!r.ok){err.textContent=(await r.json()).error;return true}
+    const url=(await r.text()).trim();
+    box.innerHTML='<a href="'+url+'">'+url+'</a><br><img src="'+url+'" alt="pasted image" style="max-width:100%;margin-top:8px;border:1px solid var(--bd);border-radius:6px">';
+    box.hidden=false;
+  }catch(e){st.textContent='';err.textContent='upload failed'}
+  return true;
+}
+document.addEventListener('paste',async e=>{
+  const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(g=>g.type.startsWith('image/'));
+  if(f){e.preventDefault();await saveImage(f)}
+});`;
   return shell("paste", body, nonce, "", script);
 }
 

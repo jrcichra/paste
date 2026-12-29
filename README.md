@@ -3,9 +3,10 @@
 Serverless, dead-simple pastebin for text and binary blobs. Runs on Cloudflare Workers + KV.
 
 - **Web editor** on the landing page: paste, pick expiry, save
+- **Ctrl/Cmd+V pastes images** (screenshots, copied pictures) — they get their own link and render inline; dropping an image file works too
 - **curl-friendly:** raw text back for scripts, a rendered page in a browser
 - **Syntax highlighting** and **markdown rendering** via the URL extension, a hint, or auto-detection
-- **Binary safe:** non-text pastes download instead of rendering
+- **Binary safe:** image pastes render inline; other non-text pastes download
 - Pastes expire after 30 days by default
 - Memorable ids: four random words (`quiet-otter-lamp-river`, 44 bits). Old UUID links still work
 

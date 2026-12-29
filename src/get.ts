@@ -2,6 +2,19 @@ import type { Env } from "./index";
 import { detect, json, parsePath, wantsHtml } from "./util";
 import { notFoundPage, pasteView } from "./view";
 
+// Image magic bytes → MIME, so image pastes render inline (browser navigation and
+// <img> tags alike) instead of downloading. Same heuristics image sniffers use.
+function imageType(buf: ArrayBuffer): string | null {
+  const b = new Uint8Array(buf, 0, Math.min(12, buf.byteLength));
+  const sig = (...bytes: number[]) => bytes.every((v, i) => b[i] === v);
+  const ascii = (start: number, len: number) => String.fromCharCode(...b.slice(start, start + len));
+  if (sig(0x89, 0x50, 0x4e, 0x47)) return "image/png";
+  if (sig(0xff, 0xd8, 0xff)) return "image/jpeg";
+  if (sig(0x47, 0x49, 0x46)) return "image/gif";
+  if (sig(0x42, 0x4d)) return "image/bmp";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP") return "image/webp";
+  return null;
+}
 
 export async function get(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -21,6 +34,8 @@ export async function get(request: Request, env: Env): Promise<Response> {
   } catch {}
 
   if (text === null) {
+    const mime = imageType(buf);
+    if (mime) return new Response(buf, { headers: { "Content-Type": mime } });
     return new Response(buf, {
       headers: {
         "Content-Type": "application/octet-stream",

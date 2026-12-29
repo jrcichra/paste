@@ -213,6 +213,28 @@ test("binary pastes download as octet-stream in every mode", async () => {
   }
 });
 
+test("image pastes render inline with the sniffed type, whatever the name hint", async () => {
+  const { env } = fakeKV();
+  const cases: [number[], string, string][] = [
+    [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff], "image/png", "?name=whatever.png"],
+    [[0xff, 0xd8, 0xff, 0xe0, 0x00], "image/jpeg", ""],
+    [[0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0xff], "image/gif", "?name=x.png"],
+    [[0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 0xff], "image/webp", ""],
+    [[0x42, 0x4d, 0x36, 0x00, 0xff], "image/bmp", ""],
+  ];
+  for (const [bytes, mime, qs] of cases) {
+    const id = await create(env, new Uint8Array(bytes), qs);
+    // no Accept header at all (like an <img> tag), browser, and raw alike
+    for (const [path, headers] of [[`/${id}`, {}], [`/${id}`, HTML], [`/${id}/raw`, HTML]] as const) {
+      const r = await handleRequest(req(path, { headers }), env);
+      assert.equal(r.status, 200, path);
+      assert.equal(r.headers.get("Content-Type"), mime, mime);
+      assert.equal(r.headers.get("Content-Disposition"), null);
+      assert.deepEqual(Array.from(new Uint8Array(await r.arrayBuffer())), bytes);
+    }
+  }
+});
+
 test("old uuid pastes still resolve", async () => {
   const { env, store } = fakeKV();
   store.set(UUID, { value: bytes("legacy\n") });

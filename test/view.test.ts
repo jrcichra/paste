@@ -21,6 +21,14 @@ test("landing offers expiry choices and a save button", async () => {
   for (const s of ["<textarea", "id=b>Save", "30 days", "1 hour", "Limits"]) assert.ok(html.includes(s), s);
 });
 
+test("landing accepts pasted and dropped images", async () => {
+  const html = await landing("https://paste.test").text();
+  assert.ok(html.includes("addEventListener('paste'"), "paste listener");
+  assert.ok(html.includes("saveImage"), "image upload path");
+  assert.ok(html.includes("id=img"), "preview box");
+  assert.ok(html.includes("image with Ctrl/Cmd+V"), "placeholder hint");
+});
+
 test("pasteView counts lines, ignoring one trailing newline", async () => {
   const a = await pasteView("a\nb\n", ID, "", 4).text();
   assert.ok(a.includes("2 lines"));
